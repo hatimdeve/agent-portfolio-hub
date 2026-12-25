@@ -1,53 +1,34 @@
-import { Brain, Server, Database, Workflow, Cloud, LineChart, Code, Cpu } from 'lucide-react';
+import { Brain, Database, Workflow, Cloud, LineChart, Code, Cpu } from 'lucide-react';
 import { techStack } from '@/data/portfolioData';
 
-const iconMap: Record<string, React.ElementType> = {
-  Brain,
-  Server,
-  Database,
-  Workflow,
-  Cloud,
-  LineChart,
-  Code,
-  Cpu,
-};
+const iconMap = { Brain, Database, Workflow, Cloud, LineChart, Code, Cpu };
 
 export const TechStackSection = () => {
   return (
-    <section id="stack" className="py-24">
-      <div className="container mx-auto px-6">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h2 className="section-heading">Technical Stack</h2>
-          <p className="section-subheading mx-auto">
-            The technologies and tools I use to build intelligent systems.
-          </p>
+    <section id="stack" className="py-24 md:py-32">
+      <div className="container max-w-6xl">
+        <div className="reveal mb-14 max-w-2xl space-y-4">
+          <p className="eyebrow">04 — Stack</p>
+          <h2 className="section-heading">Tools of the trade</h2>
+          <p className="section-subheading">The frameworks, platforms and data tools I use to take AI from notebook to production.</p>
         </div>
 
-        {/* Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-          {techStack.map((category, index) => {
-            const Icon = iconMap[category.icon] || Brain;
+        <div className="grid md:grid-cols-2 lg:grid-cols-6 gap-5">
+          {techStack.map((cat, i) => {
+            const Icon = iconMap[cat.icon];
+            // 7 cards: first 3 → 2 cols each, then 4 → mixed widths for a balanced bento
+            const span = ['lg:col-span-2', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3', 'lg:col-span-3', 'lg:col-span-4', 'lg:col-span-2'][i] ?? 'lg:col-span-2';
             return (
-              <div
-                key={category.title}
-                className="glass-card p-6 hover:border-primary/30 transition-colors duration-300"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                {/* Icon & Title */}
+              <div key={cat.title} className={`reveal surface surface-hover p-6 ${span} ${i === techStack.length - 1 ? 'md:col-span-2 lg:col-span-2' : ''}`}>
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                    <Icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <h3 className="font-semibold">{category.title}</h3>
+                  <span className="w-9 h-9 rounded-lg grid place-items-center bg-primary/15 border border-primary/20">
+                    <Icon className="w-4 h-4 text-primary" />
+                  </span>
+                  <h3 className="font-semibold">{cat.title}</h3>
                 </div>
-
-                {/* Skills */}
                 <div className="flex flex-wrap gap-2">
-                  {category.skills.map((skill) => (
-                    <span key={skill} className="tech-tag">
-                      {skill}
-                    </span>
+                  {cat.skills.map((s) => (
+                    <span key={s} className="tech-tag">{s}</span>
                   ))}
                 </div>
               </div>

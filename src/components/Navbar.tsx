@@ -1,80 +1,94 @@
 import { useState, useEffect } from 'react';
-import { Menu, X, Zap } from 'lucide-react';
+import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { profile } from '@/data/portfolioData';
+import { useActiveSection } from '@/hooks/use-reveal';
 
 const navLinks = [
-  { href: '#projects', label: 'Projects' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#stack', label: 'Stack' },
-  { href: '#education', label: 'Education' },
+  { id: 'work', label: 'Work' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'stack', label: 'Stack' },
+  { id: 'education', label: 'Education' },
 ];
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const active = useActiveSection(navLinks.map((l) => l.id));
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-background/80 backdrop-blur-xl border-b border-border/50'
-          : 'bg-transparent'
-      }`}
-    >
-      <div className="container mx-auto px-6">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <a href="#" className="flex items-center gap-2 group">
-            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 transition-colors">
-              <Zap className="w-4 h-4 text-primary" />
-            </div>
-            <span className="font-semibold text-foreground">AgentFlow</span>
+    <header className="fixed top-0 inset-x-0 z-50 px-4 pt-4">
+      <nav
+        className={`mx-auto max-w-6xl rounded-2xl border transition-all duration-300 ${
+          isScrolled || isOpen
+            ? 'bg-background/75 backdrop-blur-xl border-border shadow-lg shadow-black/20'
+            : 'bg-transparent border-transparent'
+        }`}
+      >
+        <div className="flex items-center justify-between h-14 px-4">
+          <a href="#top" className="flex items-center gap-2.5 group" aria-label="Back to top">
+            <span className="w-8 h-8 rounded-lg grid place-items-center text-sm font-bold text-primary-foreground" style={{ background: 'var(--gradient-primary)' }}>
+              HD
+            </span>
+            <span className="font-semibold tracking-tight hidden sm:block" style={{ fontFamily: 'Space Grotesk' }}>
+              {profile.name}
+            </span>
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <a key={link.href} href={link.href} className="nav-link">
-                {link.label}
-              </a>
-            ))}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <button
-            className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-background/95 backdrop-blur-xl border-b border-border/50 animate-fade-in">
-          <div className="container mx-auto px-6 py-4 flex flex-col gap-4">
+          <div className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => (
               <a
-                key={link.href}
-                href={link.href}
-                className="text-muted-foreground hover:text-foreground transition-colors py-2"
-                onClick={() => setIsMobileMenuOpen(false)}
+                key={link.id}
+                href={`#${link.id}`}
+                className={`px-3 py-1.5 rounded-lg text-sm transition-colors ${
+                  active === link.id ? 'text-foreground bg-secondary' : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
                 {link.label}
               </a>
             ))}
           </div>
+
+          <div className="flex items-center gap-2">
+            <a
+              href="#contact"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-foreground text-background px-3.5 py-1.5 text-sm font-medium hover:bg-foreground/90 transition-colors"
+            >
+              Let’s talk <ArrowUpRight className="w-4 h-4" />
+            </a>
+            <button
+              className="md:hidden p-2 text-muted-foreground hover:text-foreground"
+              onClick={() => setIsOpen((v) => !v)}
+              aria-label="Toggle menu"
+              aria-expanded={isOpen}
+            >
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
-      )}
-    </nav>
+
+        {isOpen && (
+          <div className="md:hidden border-t border-border px-4 py-3 flex flex-col animate-fade-in">
+            {[...navLinks, { id: 'contact', label: 'Contact' }].map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                className="py-2.5 text-muted-foreground hover:text-foreground"
+                onClick={() => setIsOpen(false)}
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )}
+      </nav>
+    </header>
   );
 };
